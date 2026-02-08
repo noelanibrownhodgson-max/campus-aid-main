@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Dashboard | CampusAid</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page-wrapper">
+    <h1 class="page-title">Teacher Dashboard</h1>
+    <p><em>Manage tutors and moderate Ask a Senior.</em></p>
+
+    <!-- ===========================
+         1) Tutor Applications
+         =========================== -->
+    <section aria-labelledby="pending-title">
+      <h2 id="pending-title" class="section-title">Pending Tutor Applications</h2>
+
+      <div class="form-group" style="overflow-x:auto;">
+        <table cellpadding="6">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Subjects</th>
+              <th>Availability</th>
+              <th>Bio</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tutor in pending %}
+            <tr>
+              <td>{{ tutor.email }}</td>
+              <td>{{ tutor.subjects }}</td>
+              <td>{{ tutor.availability }}</td>
+              <td>{{ tutor.bio }}</td>
+              <td>
+                <a href="{{ url_for('approve_tutor', index=loop.index0) }}" class="btn">✅ Approve</a>
+                <a href="{{ url_for('reject_tutor', index=loop.index0) }}" class="btn">❌ Reject</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No pending applications</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr style="margin:2rem 0;">
+
+    <!-- ===========================
+         2) Approved Tutors
+         =========================== -->
+    <section aria-labelledby="approved-title">
+      <h2 id="approved-title" class="section-title">Approved Tutors</h2>
+
+      <div class="form-group" style="overflow-x:auto;">
+        <table cellpadding="6">
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Subjects</th>
+              <th>Availability</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tutor in approved %}
+            <tr>
+              <td>{{ tutor.email }}</td>
+              <td>{{ tutor.subjects }}</td>
+              <td>{{ tutor.availability }}</td>
+              <td>{{ tutor.status }}</td>
+              <td>
+                <a href="{{ url_for('reject_tutor', index=loop.index0) }}" class="btn">🚫 Suspend</a>
+              </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5">No approved tutors yet</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <hr style="margin:2rem 0;">
+
+   <!-- ===========================
+     3) Ask a Senior Moderation
+     =========================== -->
+<section aria-labelledby="moderation-title">
+  <h2 id="moderation-title" class="section-title">Ask a Senior – Moderation</h2>
+
+  <!-- Pending Questions -->
+  <h3 class="section-title" style="font-size:1.1rem;">Pending Questions</h3>
+
+  {% if pending_questions and pending_questions|length > 0 %}
+    {% for q in pending_questions %}
+      <article style="margin-bottom:1.5rem; padding:1rem; border:1px solid #ddd; border-radius:12px;">
+        <header>
+          <strong>Q#{{ q.id }}</strong> · <span>{{ q.topic }}</span>
+        </header>
+        <p>{{ q.question }}</p>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a href="{{ url_for('approve_question', qid=q.id) }}" class="btn">✅ Approve</a>
+          <a href="{{ url_for('delete_question', qid=q.id) }}" class="btn">🗑 Delete</a>
+        </div>
+      </article>
+    {% endfor %}
+  {% else %}
+    <p><em>No pending questions.</em></p>
+  {% endif %}
+
+  <hr style="margin:2rem 0;">
+
+  <!-- Approved Questions -->
+  <h3 class="section-title" style="font-size:1.1rem;">Approved Questions</h3>
+
+  {% if approved_questions and approved_questions|length > 0 %}
+    {% for q in approved_questions %}
+      <article style="margin-bottom:1.5rem; padding:1rem; border:1px solid #ddd; border-radius:12px;">
+        <header>
+          <strong>Q#{{ q.id }}</strong> · <span>{{ q.topic }}</span>
+        </header>
+        <p>{{ q.question }}</p>
+
+        <div style="margin-top:10px;">
+          <a href="{{ url_for('delete_question', qid=q.id) }}" class="btn">🗑 Delete Question</a>
+        </div>
+
+        <h4 style="margin-top:1rem;">Answers</h4>
+
+        {% if q.answers and q.answers|length > 0 %}
+          <ul>
+            {% for a in q.answers %}
+              <li style="margin-bottom:10px;">
+                {{ a.text }}
+
+                <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px;">
+                  {% if not a.approved %}
+                    <a href="{{ url_for('approve_answer', qid=q.id, aid=loop.index0) }}" class="btn">✅ Approve Answer</a>
+                  {% endif %}
+                  <a href="{{ url_for('delete_answer', qid=q.id, aid=loop.index0) }}" class="btn">🗑 Delete Answer</a>
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p><em>No answers yet.</em></p>
+        {% endif %}
+      </article>
+    {% endfor %}
+  {% else %}
+    <p><em>No approved questions yet.</em></p>
+  {% endif %}
+</section>

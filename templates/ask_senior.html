@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ask a Senior | CampusAid</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page-wrapper">
+    <h1 class="page-title">Ask a Senior (Anonymous)</h1>
+    <p><em>No names, no emails — questions and answers are anonymous. Each question gets a Q#ID.</em></p>
+
+    <!-- Ask a question -->
+    <section aria-labelledby="ask-title">
+      <h2 id="ask-title" class="section-title">Ask a Question</h2>
+
+      <form method="POST" action="{{ url_for('submit_question') }}">
+        <div class="form-group">
+          <label>Topic</label>
+          <select name="topic" required>
+            <option value="">Choose a topic</option>
+            <option>Academics</option>
+            <option>Clubs</option>
+            <option>Advice</option>
+            <option value="Others">Others</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>If Others, specify topic</label>
+          <input type="text" name="custom_topic" placeholder="e.g. Visa, FEU Transfer, Cybersecurity…" />
+        </div>
+
+        <div class="form-group">
+          <label>Your question (no personal info)</label>
+          <textarea name="question" rows="4" placeholder="Type your question…" required></textarea>
+        </div>
+
+        <button type="submit" class="btn-primary">Post Question (Anonymous)</button>
+        <p style="margin-top:8px;"><small>Your question will appear after teacher approval.</small></p>
+      </form>
+    </section>
+
+    <hr style="margin: 2rem 0;">
+
+    <!-- Approved questions -->
+    <section aria-labelledby="recent-title">
+      <h2 id="recent-title" class="section-title">Recent Questions</h2>
+
+      {% if questions and questions|length > 0 %}
+        {% for q in questions %}
+          <article style="margin-bottom: 1.5rem;">
+            <header style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+              <strong>Q#{{ q.id }}</strong>
+              <span>Topic: {{ q.topic }}</span>
+            </header>
+
+            <p>{{ q.question }}</p>
+
+            <!-- Answers list -->
+            <details style="margin-top:8px;">
+              <summary>Answers ({{ q.answers|length }})</summary>
+              <ul>
+                {% if q.answers and q.answers|length > 0 %}
+                  {% for a in q.answers %}
+                    {% if a.approved %}
+                      <li>(anonymous): {{ a.text }}</li>
+                    {% endif %}
+                  {% endfor %}
+                {% else %}
+                  <li><em>No answers yet.</em></li>
+                {% endif %}
+              </ul>
+            </details>
+
+            <!-- Post an answer -->
+            <form method="POST" action="{{ url_for('submit_answer', qid=q.id) }}" class="form-group" style="margin-top:12px;">
+              <label>Your answer (no names)</label>
+              <textarea name="answer" rows="3" placeholder="Share your answer anonymously…" required></textarea>
+              <br>
+              <button type="submit" class="btn-primary">Post Answer (Anonymous)</button>
+              <p style="margin-top:8px;"><small>Your answer will appear after teacher approval.</small></p>
+            </form>
+          </article>
+
+          <hr>
+        {% endfor %}
+      {% else %}
+        <p><em>No approved questions yet. Ask one above!</em></p>
+      {% endif %}
+    </section>
+
+  </div>
+</body>
+</html>

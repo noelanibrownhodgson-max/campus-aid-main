@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peer Tutoring | CampusAid</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="page-wrapper">
+  <h1 class="page-title">Peer Tutoring</h1>
+
+  <!-- ===========================
+       1) Find a Tutor
+       =========================== -->
+  <section>
+    <h2 class="section-title">Find a Tutor</h2>
+    <p><em>Only teacher-approved tutors appear below.</em></p>
+  </section>
+
+  <hr>
+
+  <!-- ===========================
+       2) Approved Tutors
+       =========================== -->
+  <section>
+    <h2 class="section-title">Available Tutors</h2>
+
+    <div id="tutor-list">
+      {% for tutor in tutors %}
+      <article style="margin-bottom:1.5rem;">
+        <h3>{{ tutor.email }}</h3>
+        <p><strong>Subjects:</strong> {{ tutor.subjects }}</p>
+        <p><strong>Availability:</strong> {{ tutor.availability }}</p>
+        <p><strong>About:</strong> {{ tutor.bio }}</p>
+
+        <!-- Book this tutor button -->
+        <button type="button" class="btn-primary"
+          onclick="
+            document.getElementById('tutor_email').value='{{ tutor.email }}';
+            document.getElementById('subject_needed').value='{{ tutor.subjects }}';
+            document.getElementById('book-title').scrollIntoView({behavior:'smooth'});
+          ">
+          Book this tutor
+        </button>
+      </article>
+      <hr>
+      {% else %}
+      <p>No approved tutors yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ===========================
+       3) Booking Form
+       =========================== -->
+  <section>
+    <h2 id="book-title" class="section-title">Book a Tutoring Session</h2>
+    <p><em>Provide your details; your request will be emailed to the tutor you choose.</em></p>
+
+    <form action="{{ url_for('book_tutor') }}" method="POST">
+      <!-- AUTO-FILLED FIELDS -->
+      <input type="hidden" name="tutor_email" id="tutor_email" required>
+      <input type="hidden" name="subject_needed" id="subject_needed" required>
+
+      <div class="form-group">
+        <label>Your name
+          <input type="text" name="student_name" required>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Your email
+          <input type="email" name="student_email" required>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Your class / year level
+          <input type="peer_tutoringtext" name="student_class" required>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Your availability
+          <input type="text" name="availability" required>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-primary">Send Booking Request</button>
+    </form>
+  </section>
+
+  <hr>
+
+  <!-- ===========================
+       4) Become a Tutor
+       =========================== -->
+  <section>
+    <h2 class="section-title">Become a Tutor</h2>
+    <p><em>After submission, a teacher will review your portfolio. If approved, your card will appear in Available Tutors.</em></p>
+
+    <form action="{{ url_for('apply_tutor') }}" method="POST">
+      <div class="form-group">
+        <label>Your email
+          <input type="email" name="tutor_email" required>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Bio
+          <textarea name="bio" rows="4" required></textarea>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Subjects
+          <input type="text" name="subjects" required>
+        </label>
+      </div>
+
+      <div class="form-group">
+        <label>Availability
+          <input type="text" name="availability" required>
+        </label>
+      </div>
+
+      <button type="submit" class="btn">Submit for Teacher Approval</button>
+    </form>
+  </section>
+
+</div>
+</body>
+</html>

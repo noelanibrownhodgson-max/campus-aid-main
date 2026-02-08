@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lost &amp; Found | CampusAid</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="page-wrapper">
+    <h1 class="page-title">Lost &amp; Found</h1>
+
+    <!-- ===========================
+         1) Post an Item (Lost / Found)
+         =========================== -->
+    <section aria-labelledby="post-item-title">
+      <h2 id="post-item-title" class="section-title">Report an Item</h2>
+
+      <!-- ✅ must be multipart for photo uploads -->
+      <form method="POST" action="{{ url_for('submit_lostfound') }}" enctype="multipart/form-data">
+        <!-- Lost / Found -->
+        <fieldset class="form-group">
+          <legend>Is this item lost or found?</legend>
+          <label><input type="radio" name="post_type" value="Lost" checked> Lost</label>
+          <label style="margin-left:1rem;"><input type="radio" name="post_type" value="Found"> Found</label>
+        </fieldset>
+
+        <!-- Category -->
+        <div class="form-group">
+          <label>Category<br>
+            <select name="category" required>
+              <option value="">Choose a category</option>
+              <option value="electronics">Electronics</option>
+              <option value="accessories">Accessories</option>
+              <option value="books">Books</option>
+              <option value="ids">IDs</option>
+              <option value="others">Others</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- Item name -->
+        <div class="form-group">
+          <label>Item name<br>
+            <input type="text" name="item_name" placeholder="e.g., Blue Calculator, USB-C Charger, Wallet" required>
+          </label>
+        </div>
+
+        <!-- Location -->
+        <div class="form-group">
+          <label>Location (where it was lost/found)<br>
+            <input type="text" name="location" placeholder="e.g., Library 2F, Cafeteria entrance" required>
+          </label>
+        </div>
+
+        <!-- Details -->
+        <div class="form-group">
+          <label>Description<br>
+            <textarea name="details" rows="4" placeholder="Describe the item, color, brand, where you lost/found it…" required></textarea>
+          </label>
+        </div>
+
+        <!-- Contact -->
+        <div class="form-group">
+          <label>Contact (optional)<br>
+            <input type="text" name="contact" placeholder="Phone / IG / Email (optional)">
+          </label>
+        </div>
+
+        <!-- Photo upload + Respect warning -->
+        <div class="form-group">
+          <label>Photo (optional)</label>
+          <p style="margin:8px 0; font-size:0.95rem;">
+            ⚠️ <strong>Upload Guidelines:</strong> Please upload only clear and respectful photos of the lost/found item.
+            Avoid unrelated, inappropriate, or misleading images. This helps students identify items faster.
+          </p>
+          <input type="file" name="photo" accept="image/*">
+        </div>
+
+        <button type="submit" class="btn-primary">Post Item</button>
+      </form>
+    </section>
+
+    <hr style="margin:2rem 0;">
+
+    <!-- ===========================
+         2) Browse / Filter Items
+         =========================== -->
+    <section aria-labelledby="browse-title">
+      <h2 id="browse-title" class="section-title">Browse Items</h2>
+
+      <!-- ✅ GET form so filters work -->
+      <form id="browse-filters" method="GET" action="{{ url_for('lostfound') }}" class="form-inline">
+        <label>Show
+          <select name="type">
+            <option value="all"  {% if active_type == "all" %}selected{% endif %}>All</option>
+            <option value="lost" {% if active_type == "lost" %}selected{% endif %}>Lost</option>
+            <option value="found"{% if active_type == "found" %}selected{% endif %}>Found</option>
+          </select>
+        </label>
+
+        <label>Category
+          <select name="category">
+            <option value="all" {% if active_category == "all" %}selected{% endif %}>All</option>
+            <option value="electronics" {% if active_category == "electronics" %}selected{% endif %}>Electronics</option>
+            <option value="accessories" {% if active_category == "accessories" %}selected{% endif %}>Accessories</option>
+            <option value="books" {% if active_category == "books" %}selected{% endif %}>Books</option>
+            <option value="ids" {% if active_category == "ids" %}selected{% endif %}>IDs</option>
+            <option value="others" {% if active_category == "others" %}selected{% endif %}>Others</option>
+          </select>
+        </label>
+
+        <label>Search
+          <input type="search" name="q" placeholder="Search by name, location, or keyword…" value="{{ active_q or '' }}">
+        </label>
+
+        <button type="submit" class="btn">Apply</button>
+        <a class="btn" href="{{ url_for('lostfound') }}" style="text-decoration:none;">Reset</a>
+      </form>
+
+      <p><em>Tip:</em> Use the filters above to find things faster.</p>
+
+      <!-- ✅ REAL RESULTS FROM BACKEND -->
+      <div id="results">
+        {% if items and items|length > 0 %}
+          {% for i in items %}
+            <article style="margin-bottom:1.5rem;">
+              <header>
+                <strong>{{ i.post_type }}</strong>
+                &nbsp;|&nbsp; <strong>Category:</strong> {{ i.category }}
+                &nbsp;|&nbsp; <strong>Post ID:</strong> #{{ i.id }}
+              </header>
+
+              <h3 style="margin-top:8px;">{{ i.item_name }}</h3>
+              <p><strong>Location:</strong> {{ i.location }}</p>
+
+              {% if i.details %}
+                <p>{{ i.details }}</p>
+              {% endif %}
+
+              {% if i.contact %}
+                <p><small><strong>Contact:</strong> {{ i.contact }}</small></p>
+              {% endif %}
+
+              <!-- ✅ show photo if backend saved i.photo -->
+              {% if i.photo %}
+                <img
+                  src="{{ url_for('static', filename=i.photo) }}"
+                  alt="Uploaded item photo"
+                  style="max-width:320px; width:100%; border-radius:12px; margin-top:10px;"
+                >
+              {% endif %}
+            </article>
+            <hr>
+          {% endfor %}
+        {% else %}
+          <p><em>No posts yet.</em></p>
+        {% endif %}
+      </div>
+    </section>
+  </div>
+</body>
+</html>
